@@ -5,7 +5,7 @@
  * 768 x 1024; what is on another output goes to another screen.
  *
  *   display_show: draws into the pictures of the layers that are not on the middle screen: the
- *                 iPhone's map (map.c) or the numbers of gauge.c until they end. What was there is put back.
+ *                 iPhone's map (map.c), the numbers of gauge.c or CarPlay's picture (mirror.c) until they end. What was there is put back.
  *
  * The car goes on drawing its own map. Painted over, each new one of it was seen for a moment. So the layer is led to memory that the
  * car never draws in (`aside`): the car draws and changes its two pictures as before, but neither is on show. Its display driver (DTD.dll) sets
@@ -133,6 +133,10 @@ static int ready_plane = -1;
 
 static int make_ready(const plane *p, const u8 *y, const u8 *uv, const u32 *rgb, int w, int h)
 {
+  if (wanted == DISPLAY_MIRROR && y) {                 /* only here, as most of the pictures are not drawn */
+    if (!(rgb = mirror_picture(y, uv, w, h))) return 0;
+    y = 0; w = GAUGE_W; h = GAUGE_H;
+  }
   int top = p->h / 12, left = (p->w - w) / 2;            /* dot for dot. Above that the display has a line of text of its own (seen in photos of one car) */
   u32 dots = (u32)p->w * (u32)p->h;
   if (dots > ready_dots) {
@@ -353,6 +357,7 @@ static DWORD show_thread(void *unused)
     int w = GAUGE_W, h = GAUGE_H;
     if (what == 2 && !(y = map_look(&uv, &w, &h))) { if (buffers || aside.on) put_back(); Sleep(100); continue; }
     if (what == 3 && !(rgb = gauge_look(&newest))) { if (buffers || aside.on) put_back(); Sleep(100); continue; }
+    if (what == DISPLAY_MIRROR) { newest = video_pictures * MIRROR_VIEWS + (unsigned)mirror_view; if (!(y = video_look(&uv, &w, &h))) { if (buffers || aside.on) put_back(); Sleep(100); continue; } }
     if (seen != newest && t - last >= PICTURE_MS && t - last >= 2 * cost) { number++; last = t; seen = newest; }
     int n = planes(p, 0);
     for (int i = 0; i < n; i++) {
@@ -406,7 +411,7 @@ static DWORD show_thread(void *unused)
   return 0;
 }
 
-void display_show(int what)                            /* 0: off, 2: the iPhone's map, 3: gauge.c's picture */
+void display_show(int what)                            /* 0: off, 2: the iPhone's map, 3: gauge.c's picture, 4: mirror.c's */
 {
   if (!what) { wanted = 0; return; }
   if (display_state > 0 || android_map()) return;

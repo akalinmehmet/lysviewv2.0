@@ -118,16 +118,24 @@ const u8 *android_take(const u8 **uv, int *w, int *h, int *fresh);      /* as vi
 void android_end(void);
 
 /* ---- display.c ---- */
-enum { DISPLAY_NONE = -1, DISPLAY_OFF, DISPLAY_MAP = 2, DISPLAY_GAUGE };      /* NONE: no other screen that can be drawn on */
+enum { DISPLAY_NONE = -1, DISPLAY_OFF, DISPLAY_MAP = 2, DISPLAY_GAUGE, DISPLAY_MIRROR };      /* NONE: no other screen that can be drawn on */
 extern volatile int display_state;
 void display_crashed(void);                            /* start.c, before anything else */
-void display_show(int what);                           /* 0: off, 2: the iPhone's map, 3: gauge.c's picture */
+void display_show(int what);                           /* 0: off, 2: the iPhone's map, 3: gauge.c's picture, 4: mirror.c's */
 /* ---- gauge.c ---- */
 enum { GAUGE_W = 640, GAUGE_H = 384 };                 /* the rows of the driver display that can be seen, as in map.c */
 extern volatile int gauge_on;
 void gauge_set(int what);                              /* 0 off, 1 on: remembered; 2 not now, for the tests, 3 again */
 void gauge_beat(void);
 const u32 *gauge_look(unsigned *number);
+
+/* ---- mirror.c ---- */
+enum { MIRROR_WHOLE = 1, MIRROR_UPPER, MIRROR_LOWER, MIRROR_CLOSE, MIRROR_VIEWS };
+extern volatile int mirror_view;                       /* 0: off */
+void mirror_remembered(void);
+void mirror_set(int view);                             /* remembered for the next starts */
+int mirror_beat(void);
+const u32 *mirror_picture(const u8 *y, const u8 *uv, int w, int h);      /* display.c's thread; valid until its next call; 0: none */
 
 /* ---- car.c ---- */
 typedef struct { int any, known, unit[3], value[4]; u8 now[14], normal[14]; } car_facts;      /* any: the car has said something; known: `normal` is what it says while all is shut. The rest: car.c */

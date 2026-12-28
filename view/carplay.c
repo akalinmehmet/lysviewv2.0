@@ -196,7 +196,7 @@ static int say(u32 what)
 /* ---- what is going on in DiPO.exe ---- */
 static struct { u32 settings, told, screen, input, session, status, owner, stream; } is;
 static const u32 unit_size[6] = { 748, 480, 134, 86, 8, 60 }, our_size[6] = { FULL_W, FULL_H, 134, 153, 8, 60 };      /* 748 pixels are 134 mm */
-static u32 rate(int ours) { return ours && map_wanted() ? 30 : 60; }      /* pictures a second. With the map behind the wheel as well, 60 are too many for the unit */
+static u32 rate(int ours) { return ours && (map_wanted() || mirror_view) ? 30 : 60; }      /* pictures a second. With the map behind the wheel as well, 60 are too many for the unit */
 
 
 /* The first iPhone after the unit's start is told the size in the settings, which is then noted down for all that follow. From then on the
@@ -525,6 +525,7 @@ static void choices_remembered(void)
 {
   look_state = there(LOOK[0]) ? 1 : there(LOOK[1]) ? 2 : 0;
   gauge_on = there(L"gauge");
+  mirror_remembered();
   map_chip = there(L"chip-map");
   if (there(L"soft-try")) { LOGE("[map] the last start ended while the processor's decoder began: the unit's own is used"); DeleteFileW(kept(L"soft-try")); map_chip = 1; leave_mark(L"chip-map"); }
   for (int i = 1; i < ACCENTS; i++) if (there(ACCENT[i])) accent_state = i;

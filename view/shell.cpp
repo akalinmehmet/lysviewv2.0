@@ -185,11 +185,12 @@ public:
     if (what == 1) carplay_resize(v);
     else if (what == 2) carplay_show(v);
     else if (what == 3) carplay_press();
-    else if (what == 7 && v >= 0 && v <= KINDS) map_set(v > 0, v ? v - 1 : map_kind);
+    else if (what == 7 && v >= 0 && v <= KINDS) { if (v) mirror_set(0); map_set(v > 0, v ? v - 1 : map_kind); }
     else if (what == 8) { car_normal(); beats = 0; }
     else if (what == 20 && v >= 0 && v <= 2) look_set(v);
     else if (what == 21 && v >= 0 && v <= 3) gauge_set(v);
     else if (what == 22 && v >= 0) accent_set(v);
+    else if (what == 23) mirror_set(v);
     else if (what == 44) map_way(v != 0);
     else if (what == 30) android_set(v);
     else if (what == 31) { android_page = v != 0; show(); }
@@ -313,7 +314,7 @@ private:
     unsigned text = web_text(&url, &title);
     if (text != web_words && url) { web_words = text; set_text("webUrl", url); set_text("webTitle", title); }
     set("car", carplay_link); set("size", carplay_size); set("live", carplay_live);
-    set("display", display_state); set("map", map_state); set("kind", map_kind); set("chip", map_chip); set("look", look_state); set("gauge", gauge_on); set("accent", accent_state); set("picture", own_picture);
+    set("display", display_state); set("map", map_state); set("kind", map_kind); set("chip", map_chip); set("look", look_state); set("gauge", gauge_on); set("mirror", mirror_view); set("accent", accent_state); set("picture", own_picture);
     if (beats % 100 == 1) { car_beat(); set_ascii("carSays", car_says); place_beat(); set_ascii("at", online_at); }
     set("granted", online_granted);
     gauge_beat();

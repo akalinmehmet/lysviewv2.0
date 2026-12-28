@@ -205,6 +205,7 @@ void gauge_beat(void)                                  /* five times a second */
   static u32 tried;
   u32 now = GetTickCount();
   if (android_map()) { if (display_state > 0) display_show(0); return; }      /* Auto.exe has the place */
+  if (mirror_beat()) return;
   if (!gauge_on || paused || !car_is.any || map_state == MAP_LIVE) { if (display_state == DISPLAY_GAUGE) display_show(0); return; }
   if (display_state > 0 || (display_state == DISPLAY_NONE && tried && now - tried < 10000)) return;
   tried = now | 1;

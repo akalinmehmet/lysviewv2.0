@@ -25,7 +25,7 @@ Item {
     property int webTyping: 0
     property string webUrl: ""
     property string webTitle: ""
-    property int display: 0                       // behind the wheel: 2 the map, 3 the numbers; -1 no other screen
+    property int display: 0                       // behind the wheel: 2 the map, 3 the numbers, 4 CarPlay's own picture; -1 no other screen
     property int map: 0                           // the iPhone's map behind the wheel: 0 off, 1 waits for the iPhone, 2 it has to be connected again, 3 it is asked, 4 it sends none, 5 there; below 0: why not (MAP_ in view/unit.h)
     property int chip: 0                          // 1: the car's video chip decodes that map, as it does CarPlay's own picture; 0: the processor does
     property int kind: 0                          // what it shows, see kinds
@@ -46,6 +46,7 @@ Item {
     property int picture: 0                       // 1: the owner's own picture of the car is in the app's data, from a USB stick (view/start.c)
     property int accent: 0                        // the colour of the buttons, see Theme.qml
     property int gauge: 0                         // 1: miles and mpg are wanted behind the wheel while there is no map (view/gauge.c)
+    property int mirror: 0                        // CarPlay's own picture behind the wheel: 0 off, 1 whole, 2 its upper part, 3 its lower part, 4 close up (view/mirror.c)
     property int granted: 0                       // these three: see Online.qml
     property string at: ""
     property string kept: ""
@@ -260,7 +261,7 @@ Item {
                             x: 8 + index * room; y: 8; width: room; height: 108
                             Rectangle { anchors.fill: parent; radius: 26; visible: appPress.pressed; color: theme.line }
                             Image { anchors.horizontalCenter: parent.horizontalCenter; y: 18; width: 42; height: 42; source: plane.all[modelData][1] + theme.end }
-                            Rectangle { x: parent.width / 2 + 23; y: 16; width: 10; height: 10; radius: 5; color: theme.good; visible: modelData === "wheel" && plane.map > 0 || modelData === "android" && plane.androidStage === 6 }
+                            Rectangle { x: parent.width / 2 + 23; y: 16; width: 10; height: 10; radius: 5; color: theme.good; visible: modelData === "wheel" && (plane.map > 0 || plane.mirror > 0) || modelData === "android" && plane.androidStage === 6 }
                             Text { anchors.horizontalCenter: parent.horizontalCenter; y: 72; text: plane.all[modelData][0]; color: theme.text2; font.pixelSize: 19 }
                             MouseArea {
                                 id: appPress
@@ -397,13 +398,19 @@ Item {
                           : ["Off", "On. Connect the iPhone.", "Unplug the iPhone and connect it again.", "Asking the iPhone for its map.", "The iPhone sends no map."][plane.map]
                           || ["The iPhone did not connect with it.", "The car's CarPlay program is out of reach.", "This car has another CarPlay program.", "The car has no second video decoder free."][-1 - plane.map]
                 }
-                Choice { objectName: "part"; name: "It shows"; options: ["Map and turn", "Map", "Next turn"]; current: plane.kind; enabled: plane.map > 0; onPicked: if (which !== current) plane.command(7, which + 1) }
+                Choice { objectName: "part"; visible: !plane.mirror; name: "It shows"; options: ["Map and turn", "Map", "Next turn"]; current: plane.kind; enabled: plane.map > 0; onPicked: if (which !== current) plane.command(7, which + 1) }
                 Choice {
-                    objectName: "chip"
+                    objectName: "chip"; visible: !plane.mirror
                     name: "Decoded by"; options: ["Processor", "Video chip"]; current: plane.chip
                     detail: "Used from the next connection on"
                     onPicked: if (which !== current) plane.command(44, which)
                 }
+                Toggle {
+                    objectName: "mirror"
+                    name: "Mirror CarPlay"; on: plane.mirror > 0; reached: plane.display === 4; onTapped: plane.command(23, on ? 0 : 1)
+                    detail: !plane.mirror ? "For TomTom and other apps without a wheel map" : plane.display === 4 ? "On" : plane.display === -1 ? "No other screen was found." : "On, while CarPlay is open in full view"
+                }
+                Choice { objectName: "view"; visible: plane.mirror > 0; name: "It shows"; detail: "of the middle screen"; options: ["All", "Upper", "Lower", "Close-up"]; current: plane.mirror - 1; onPicked: if (which !== current) plane.command(23, which + 1) }
                 Toggle {
                     objectName: "gauge"
                     name: "Miles and mpg"; last: true; on: plane.gauge > 0; reached: plane.display === 3; onTapped: plane.command(21, on ? 0 : 1)
@@ -413,7 +420,7 @@ Item {
             Text {
                 objectName: "wheelNote"
                 x: 40; width: parent.width - 80; visible: plane.full && plane.page === "wheel"
-                y: 654
+                y: plane.mirror ? 622 : 746
                 color: theme.text2; font.pixelSize: 24; wrapMode: Text.WordWrap
                 text: "Work in progress. It may stutter, freeze or stop CarPlay. If it does, turn it off. Show the car's own map behind the wheel first: this takes its place."
             }

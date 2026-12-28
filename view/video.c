@@ -491,7 +491,7 @@ static DWORD taker(void *unused)
 #ifdef SECOND
       const u32 gap = 45;
 #else
-      const u32 gap = display_state == DISPLAY_MAP ? 30 : 0;
+      const u32 gap = display_state == DISPLAY_MAP || display_state == DISPLAY_MIRROR ? 30 : 0;
 #endif
       u32 gone = GetTickCount() - kept;
       if (gone < gap) Sleep(gap - gone);

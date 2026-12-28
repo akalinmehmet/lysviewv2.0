@@ -1,3 +1,6 @@
+Changed by akalinmehmet on 28 December 2026: 2.0.3-tomtom is Lysview 2.0.2 by Zephyre195 with CarPlay's picture mirrored behind the wheel (view/mirror.c).
+Its source: https://github.com/akalinmehmet/lysviewv2.0, tag lysview-2.0.3-tomtom.
+
 Lysview | Personal, noncommercial project
 Experimental. Not affiliated with Volvo, Apple or Google.
 
