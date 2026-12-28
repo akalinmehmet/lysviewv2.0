@@ -1,3 +1,7 @@
+> [!NOTE]
+> **Personal copy of [Zephyre195/lysviewv2.0](https://github.com/Zephyre195/lysviewv2.0).** Its `spappstore.json` offers one version only, Lysview 2.0.2, the last one with
+> the phone's map behind the wheel. The package is the original one, unchanged; its source is the tag `lysview-2.0.2`. The rest of this page is about newer versions.
+
 # Lysview
 
 <p align="center">
