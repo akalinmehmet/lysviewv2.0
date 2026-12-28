@@ -9,6 +9,8 @@ Copyright (C) 2026 aaayd (https://github.com/aaayd): the window, log, H.264, vid
 SensusAuto 0.1.0-beta and SensusMirror 0.2.2-beta (https://github.com/aaayd/SPAppstore-Repo, branch beta).
 60 pictures a second, drawing on arrival and the faster copy: Copyright (C) 2026 nis057489, from CarPlay Core
 (https://github.com/nis057489/Sensus-CarPlay-Core, GNU General Public License version 2).
+How the screen is lent to the camera or a call and taken back (view/carplay.c, 2.0.4-tomtom), and tests/car.py: from CarPlay Core as well, by way of
+Apex, Copyright (C) 2026 Enzo Amorim (https://github.com/Enzo-Amorim/apex, GNU General Public License version 2). Changed for Lysview, December 2026.
 
 This program is free software: GNU General Public License version 2, see GPL-2.0.txt. It comes without any warranty.
 Its source code goes with every copy, or is offered where the copy came from.

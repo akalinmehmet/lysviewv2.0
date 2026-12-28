@@ -243,7 +243,7 @@ public:
       /* opened, from the menu or by its tile: on to full view by itself. The home button takes it from 4 to 3, and there it stays, or there were no way out */
       if (l.layoutState != 3) opened = 0;
       else if (last.layoutState != 3 && last.layoutState != 4) opened = GetTickCount() | 1;
-      if (last.layoutState == 4 && l.layoutState != 4) { left = GetTickCount() | 1; left_live = carplay_live > 0; pushed = asked_back = false; }
+      if (last.layoutState == 4 && l.layoutState != 4) { left = GetTickCount() | 1; left_live = carplay_live > 0; pushed = false; asked_back = 0; }
       last = l;
       LOG("[view] layout x=%d y=%d w=%d h=%d free from %d,%d state=%u", l.x, l.y, l.width, l.height, l.secondaryX, l.secondaryY, l.layoutState);
       place(l);
@@ -368,10 +368,13 @@ private:
     }
     if (carplay_busy) { if (left) pushed = true; free_since = now; }
     else if (left && !pushed) { if (now - left > 2000) left = 0; }      /* it was somebody's wish */
-    else if (left && small && !changing && !asked_back && now - free_since >= 1000) { asked_back = true; LOG("[view] what had pushed the app aside is over:"); onFull(); }
+    else if (left && small && !changing && asked_back < 3 && now - free_since >= (asked_back ? 2500u : 1000u)) { asked_back++; free_since = now;      /* more than once: the unit may still be busy with putting the camera away */
+      LOG("[view] what had pushed the app aside is over:"); onFull(); }
     else if (by_car && last.layoutState == 2 && !changing && asks < 3 && now - born >= after[asks]) { asks++; LOG("[view] started by the car, time %d:", asks); onFull(); }
     bool on = full && carplay_live == LIVE_YES;
-    if (!by_car && on != noted) { noted = on; keep_mark(L"live", on); }
+    /* The iPhone was unplugged with CarPlay in full view, as one does after switching the car off: the mark stays, or the next start would not open it */
+    bool taken_along = full && carplay_link != LINK_PHONE;
+    if (!by_car && on != noted && (on || !taken_along)) { noted = on; keep_mark(L"live", on); }
   }
   static const wchar_t *live_mark() { static wchar_t w[300]; wsprintfW(w, L"%slive", g_data); return w; }
 
@@ -385,7 +388,8 @@ private:
   enum { OPEN_MS = 600 };                              /* the unit is still moving things until then; by hand it was never faster */
   unsigned left = 0, free_since = 0, born = GetTickCount();      /* see comeBack() */
   int asks = 0;
-  bool left_live = false, pushed = false, asked_back = false, noted = false;
+  int asked_back = 0;
+  bool left_live = false, pushed = false, noted = false;
 public:
   bool by_car = false;
 private:
