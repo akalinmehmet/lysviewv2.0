@@ -1,6 +1,11 @@
 > [!NOTE]
-> **Personal copy of [Zephyre195/lysviewv2.0](https://github.com/Zephyre195/lysviewv2.0).** Its `spappstore.json` offers one version only, Lysview 2.0.2, the last one with
-> the phone's map behind the wheel. The package is the original one, unchanged; its source is the tag `lysview-2.0.2`. The rest of this page is about newer versions.
+> **Personal copy of [Zephyre195/lysviewv2.0](https://github.com/Zephyre195/lysviewv2.0).** Its `spappstore.json` offers two versions of Lysview:
+>
+> * **2.0.3-tomtom**: 2.0.2 with **Mirror CarPlay** added (Settings, Wheel). It copies the middle screen's CarPlay picture behind the wheel, for apps that send no map of their own
+>   for it, such as TomTom GO. It is there only while CarPlay is open in full view in Lysview. Tested on an emulator, **not in a car yet**: try it parked. Source: the tag `lysview-2.0.3-tomtom`.
+> * **2.0.2**, under *Installed*, *Versions*: the original package, unchanged, the last one with the phone's map behind the wheel. Source: the tag `lysview-2.0.2`.
+>
+> The rest of this page is about newer versions.
 
 # Lysview
 
